@@ -234,9 +234,6 @@ if [ "${WITH_PROJECT_RULES}" -eq 1 ] && [ "${HAS_RULES_REPO}" -eq 1 ]; then
   mkdir -p .claude/rules
   cp "${RULES_REPO}"/rules/*.md .claude/rules/
   echo "  [run ] rules をプロジェクトの .claude/rules/ にコピーした"
-elif [ -d .claude/rules ]; then
-  echo "  [warn] .claude/rules/ が存在する。~/.claude/rules/ と二重に読み込まれる"
-  echo "         グローバル一本化する場合は rm -rf .claude/rules を検討する"
 fi
 
 # Beads
@@ -256,6 +253,14 @@ else
   else
     echo "  [warn] Beads の初期化に失敗した。bd doctor で確認すること"
   fi
+fi
+
+# 以前の版の痕跡。検出するだけで、直し方は project-bootstrap スキルにある。
+# 痕跡があると detect-legacy.sh は 1 で終了するため、ここで止まらないようにする。
+if [ "${WITH_PROJECT_RULES}" -eq 0 ]; then
+  echo
+  echo "C. 以前の版の痕跡"
+  bash "${REPO_ROOT}/scripts/detect-legacy.sh" --target "${TARGET}" || true
 fi
 
 echo

@@ -111,6 +111,12 @@ if [ "${HAS_RULES_REPO}" -eq 1 ]; then
   for src in "${RULES_REPO}"/rules/*.md; do
     link_rule "${src}" "${CLAUDE_DIR}/rules/$(basename "${src}")"
   done
+
+  # v3.0.0 で廃止した名前の配置を取り除く。残すと、リンク先を失った symlink や
+  # 古い内容のコピーが新しいルールと並んで読み込まれる。
+  for retired in beads.md documentation.md project.md testing.md working-principles.md; do
+    remove_retired_rule "${RULES_REPO}/rules" "${CLAUDE_DIR}/rules/${retired}"
+  done
 fi
 
 # skill

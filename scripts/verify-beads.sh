@@ -25,7 +25,7 @@ exec > >(tee -a "${LOG_FILE}") 2>&1
 
 SETTINGS="${HOME}/.claude/settings.json"
 BACKUP="${HOME}/.claude/settings.json.pre-beads.bak"
-RULES="${HOME}/.claude/rules/beads.md"
+RULES="${HOME}/.claude/rules/placement.md"
 STATE_CMD='bd list --status=in_progress 2>/dev/null; bd ready 2>/dev/null; bd blocked 2>/dev/null; true'
 
 WORK="$(mktemp -d)"
@@ -178,7 +178,7 @@ check $? "hooks 以外の設定が導入前と完全に一致"
 [ -f "${HOME}/.claude/settings.local.json" ]; check $? "settings.local.json が存在する"
 jq -e . "${HOME}/.claude/settings.local.json" >/dev/null; check $? "settings.local.json が壊れていない"
 
-for f in project testing working-principles documentation; do
+for f in investigation communication operation wording formatting; do
   [ -f "${HOME}/.claude/rules/${f}.md" ]; check $? "既存ルール ${f}.md が維持されている"
 done
 [ -f "${RULES}" ]; check $? "Beads 運用ルールが配置されている"

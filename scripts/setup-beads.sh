@@ -14,7 +14,7 @@
 #   4. bd 公式のグローバル SessionStart hook を導入 (bd prime)
 #   5. タスク状態を復元する SessionStart hook を追加 (重複時は追加しない)
 #      あわせて env に BD_NO_GIT_OPS=false を設定 (未設定のときだけ)
-#   6. ~/.claude/rules/beads.md に運用ルールを配置
+#   6. ~/.claude/rules/placement.md に運用ルールを配置 (bootstrap.sh で配置済みなら何もしない)
 
 set -euo pipefail
 
@@ -34,8 +34,8 @@ exec > >(tee -a "${LOG_FILE}") 2>&1
 CLAUDE_DIR="${HOME}/.claude"
 SETTINGS="${CLAUDE_DIR}/settings.json"
 BACKUP="${CLAUDE_DIR}/settings.json.pre-beads.bak"
-RULES_SRC="${REPO_ROOT}/rules/beads.md"
-RULES_DST="${CLAUDE_DIR}/rules/beads.md"
+RULES_SRC="${REPO_ROOT}/rules/placement.md"
+RULES_DST="${CLAUDE_DIR}/rules/placement.md"
 
 # セッション開始時と compaction 後にタスク状態を復元する。
 # beads 未導入のリポジトリでは全て失敗して無出力になり、末尾の true で正常終了する。

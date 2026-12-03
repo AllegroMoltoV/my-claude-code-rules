@@ -86,6 +86,24 @@ v3.0.0 でルールのファイル構成を変えました。v2.30.0 以前を�
 - `--with-project-rules` でプロジェクトの `.claude/rules/` へ複製した以前のルールは更新されない。残すと以前の版が新しいルールと並んで読み込まれるため、不要なら削除する
 - シンボリックリンクの環境で、廃止した名前の実体ファイルが `~/.claude/rules/` に残っている場合、`bootstrap.sh` は警告だけを出す。不要なら削除する
 
+以前の版を使っていたプロジェクトには、古いルールの複製や、以前のファイル名への参照が残っていることがあります。プロジェクトごとに、そのフォルダで Claude Code を起動し、`/project-bootstrap でルールの更新に対応してください` と頼んでください。Claude Code が痕跡を検出し、種類ごとに直します。依頼者の判断が要るものは、内訳を示して指示を待ちます。
+
+検出だけを行うときは、プロジェクトのフォルダで次を実行します。プロジェクトへは何も書き込みません。
+
+```bash
+bash "${MY_CLAUDE_RULES}/scripts/detect-legacy.sh"
+```
+
+検出する対象は次のとおりです。
+
+| 対象 | 出力 |
+|---|---|
+| プロジェクトの `.claude/rules/` にある以前の名前のルール。内容が過去の版と一致することの判定を添える | `[warn]` |
+| `CLAUDE.md`、`AGENTS.md`、`CLAUDE.local.md`、プロジェクト固有のルールにある、以前のファイル名への参照 | `[warn]` |
+| v2.30.0 で改名した `.prompts/DRAFT` | `[warn]` |
+| v2.28.0 で廃止した `docs/reports` と `docs/logs`。追跡しているファイルの件数と、このパスを参照するファイルの件数を添える | `[ask ]` |
+| `handoff.md` | `[ask ]` |
+
 ## 内容物
 
 | パス | 内容 |
@@ -123,6 +141,7 @@ v3.0.0 でルールのファイル構成を変えました。v2.30.0 以前を�
 | ファイル | 用途 |
 |---|---|
 | `bootstrap.sh` | ルールとスキルの配置、プロジェクトの初期化 |
+| `detect-legacy.sh` | 以前の版がプロジェクトに残した痕跡の検出。何も書き込まない |
 | `lib/rules.sh` | 配置の共通処理。シンボリックリンクの可否を実測して切り替える |
 | `setup-beads.sh` | Beads のフックを `~/.claude/settings.json` へ追加 |
 | `teardown-beads.sh` | Beads の導入を取り消す |
@@ -160,7 +179,7 @@ Beads、`bd remember`、ルールファイル、`local.md` への記録の振り
 
 シェルが使えない環境では手動で配置できます。`rules/` のファイルを `~/.claude/rules/` へ、`.prompts/INIT.md` をプロジェクトへコピーし、`.git/info/exclude` に `exclude` の各行を追記してください。追記であって置き換えではありません。
 
-`--with-project-rules` は使わないでください。プロジェクトの `.claude/rules/` へ実体をコピーする機能ですが、上流の更新に追随せず、`~/.claude/rules/` と二重に読み込まれます。
+`--with-project-rules` は使わないでください。プロジェクトの `.claude/rules/` へ実体をコピーする機能ですが、上流の更新に追随せず、`~/.claude/rules/` と二重に読み込まれます。コピーした複製は、ルール集を更新したあと `detect-legacy.sh` が以前の版の痕跡として検出します。
 
 Beads の取り消しは `teardown-beads.sh --restore` です。運用ルールの `placement.md` は、Beads を使わないプロジェクトの規約も収めているため削除しません。`settings.json` をバックアップから復元し、`bd` が `CLAUDE.md` へ追記した管理ブロックも取り除きます。匿名利用統計は自動では戻しません。`bd` 本体と各リポジトリの `.beads/` も削除しません。
 
@@ -184,6 +203,7 @@ MIT License。詳細は [LICENSE](LICENSE) を参照してください。
 
 | バージョン | 日付 | 内容 |
 |---|---|---|
+| v3.1.0 | 2026-12-03 | 以前の版がプロジェクトに残した痕跡を検出する `scripts/detect-legacy.sh` を追加した。プロジェクトの `.claude/rules/` にある以前の名前のルール、`CLAUDE.md` などにある以前のファイル名への参照、`.prompts/DRAFT`、`docs/reports` と `docs/logs`、`handoff.md` を検出し、プロジェクトへは何も書き込まない。以前の名前のルールには、内容が過去の版と一致することの判定を添える。`project-bootstrap` スキルに「ルール集の更新への対応」を追加し、痕跡の種類ごとの扱いを定めた。過去の版と一致する未追跡の複製は削除し、参照は新しいファイル名へ書き換える。`docs/reports` と `docs/logs` は、プロジェクトの成果物である場合やスクリプトが書き込む場合があるため、自動では移さず依頼者の指示を受ける。`bootstrap.sh` は、プロジェクトに `.claude/rules/` があるときの警告をやめ、セットアップの最後に `detect-legacy.sh` の結果を出す。README の「以前の版からの移行」に、プロジェクトごとの対応の手順を追加した |
 | v3.0.0 | 2026-12-03 | ルールのファイル構成を、読み込まれる時点と主題に合わせて組み直した。`working-principles.md`・`project.md`・`testing.md`・`beads.md`・`documentation.md` を廃止し、`investigation.md`・`communication.md`・`operation.md`・`wording.md`・`placement.md`・`formatting.md` の 6 ファイルにした。名前は主題を表す名詞 1 語にそろえた。言葉づかいの規則を `documentation.md` から毎セッション読み込む `wording.md` へ移し、ターミナル応答やコミットメッセージにも届き、コンテキスト圧縮のあとも残るようにした。`paths` を持つ `formatting.md` には Markdown の体裁だけを残した。計画の作成と反証の手順を `project-planning` スキルへ、Beads の導入・離脱・同期の手順を `beads-setup` スキルへ移し、ルールには場面と禁止事項を残した。v2.20.0 ではスキルの呼出し条件をルールへ足さない方針としたが、本文をスキルへ移した節に限り、場面とスキルの名前をルールに残す形へ改めた。`communication.md` に「結論、理由、根拠の順に組み立てる」を追加した。判断を求める発言と文書を結論、同じ種類の理由、根拠の順に組み立て、理由の数を 3 つに合わせず、リスクと次の手順を末尾に置き、時系列が内容である記録や結論の出ていない調査には当てはめない。minto-pyramid-skill の要点を書き起こしたもので、会話と仕事の進め方の全体に適用するためスキルにはしていない。`formatting.md` の構成の規則は、判断や承認を求める文書で結論を先に置くよう書き分けた。README に配置の基準と、以前の版からの移行の手順を追加した。`bootstrap.sh` は廃止した名前の配置を取り除き、`teardown-beads.sh` は運用ルールを削除しない。既存の PC では `git pull` のあとに `bootstrap.sh --global-only` の再実行が必要である |
 | v2.30.0 | 2026-11-28 | 文案の置き場を `.prompts/DRAFT/` から `.prompts/DRAFTS/` へ改め、`MANUALS`・`PLANS` と同じ複数形に揃えた。 |
 | v2.29.0 | 2026-11-27 | Claude Code の旧仕様に由来する、Bash コマンドの連結と `git -C` を禁じる規則を撤去した。`rules/project.md` の該当 8 項目と、強制していた PreToolUse フック `scripts/hooks/bash-guard.py` を削除した。`setup-hooks.sh` は `bash-guard.py` を登録せず、既存の登録を取り除く。新しく作るファイルの命名を `yyyy-mm-dd-nnnn-<名前>` に統一した。対象は `.prompts`・`.appendix`・`.reports`・`.logs`・`.tmp` の 5 か所で、`nnnn` は 4 桁になり、1 日 9,999 件まで足りる。`project.md` の規則とスクリプト 5 本のログ採番を改めた。固定名のファイルは対象外で、既存のファイルは改名しない。依頼者向けの手順書は `.prompts/MANUALS/` へ、スクリーンショット・図案・zip のように依頼者に見てもらうファイルは `.appendix/YYYY-MM-DD/` へ置く規則を `working-principles.md` に加え、`bootstrap.sh` が `.prompts/MANUALS` を作成するようにした。既存のプロジェクトでは `~/.claude/settings.json` の `bash-guard.py` の登録を、`setup-hooks.sh` の再実行で外す必要がある |

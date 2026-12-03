@@ -48,7 +48,7 @@ Beads を使わないプロジェクトでは、先に `touch .beads-optout` を
 
 調査結果は `.reports/` に保存し、`.reports/INDEX.md` に 1 行追記する。
 
-委譲と、推測と事実の書き分けは `project.md` と `working-principles.md` にしたがう。
+委譲と、推測と事実の書き分けは `investigation.md` にしたがう。
 
 ### 4. 長期タスクの登録
 
@@ -60,13 +60,13 @@ bd create --title="..." --description="..." --type=task --priority=1 --parent=<e
 bd dep add <後続タスク> <先行タスク>
 ```
 
-登録の基準と、親課題に計画を置く欄は `beads.md` にしたがう。
+登録の基準と、親課題に計画を置く欄は `placement.md` にしたがう。
 
 ### 5. 不明点の洗い出し
 
 調査を踏まえてもなお不足している情報や曖昧な点を洗い出す。調査で判明した事項は質問に含めない。
 
-質問の絞り込みは `working-principles.md` の「報告・相談・依頼を的確に伝える」にしたがう。
+質問の絞り込みは `communication.md` の「報告・相談・依頼を的確に伝える」にしたがう。
 
 洗い出した内容は `.prompts/QUESTIONS.md` に保存する。
 

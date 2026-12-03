@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PostToolUse フック (Write、Edit)。documentation.md の表記規則のうち、字句で判定できるものを検査する。
+"""PostToolUse フック (Write、Edit)。formatting.md の表記規則のうち、字句で判定できるものを検査する。
 
 - 全角かっこ (（ ）) と全角コロン (：)
 - 日本語の文字に隣接する ASCII のダブルクオート
@@ -76,7 +76,7 @@ def main():
                 findings.append(f"- {label}: {line.strip()[:80]}")
     if not findings:
         return 0
-    print(f"{file_path} に documentation.md の表記規則に反する箇所があります。外部の文章を原文のまま引用した箇所を除き、修正してください。", file=sys.stderr)
+    print(f"{file_path} に formatting.md の表記規則に反する箇所があります。外部の文章を原文のまま引用した箇所を除き、修正してください。", file=sys.stderr)
     for finding in findings[:10]:
         print(finding, file=sys.stderr)
     if len(findings) > 10:

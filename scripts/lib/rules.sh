@@ -123,3 +123,45 @@ link_dir() {
     echo "  [run ] symlink を作成した: ${name}"
   fi
 }
+
+# remove_retired_rule <原本ディレクトリの絶対パス> <配置先の絶対パス>
+#
+# 廃止したルールの配置を取り除く。symlink は、向き先が原本ディレクトリの配下に
+# あるものと、向き先のファイルが無くなったものを取り除く。リポジトリを更新すると
+# 廃止したファイルが消え、以前の配置はリンク先を失うためである。実在するほかの
+# ファイルを指す symlink は利用者が張ったものなので触らない。
+# コピーで配置する環境では、配置先は原本から導かれる派生物として扱っているため、
+# 同名の実体ファイルを取り除く。symlink で配置する環境にある実体ファイルは、
+# 利用者が置いたものと区別できないため、警告だけを出す。
+remove_retired_rule() {
+  local src_dir="$1"
+  local dst="$2"
+  local name
+  name="$(basename "${dst}")"
+
+  detect_link_mode
+
+  if [ -L "${dst}" ]; then
+    case "$(readlink "${dst}")" in
+      "${src_dir}"/*)
+        rm "${dst}"
+        echo "  [run ] 廃止したルールの symlink を取り除いた: ${name}"
+        ;;
+      *)
+        if [ ! -e "${dst}" ]; then
+          rm "${dst}"
+          echo "  [run ] リンク先を失った廃止ルールの symlink を取り除いた: ${name}"
+        else
+          echo "  [warn] 廃止した名前の symlink が別の場所を指しているため変更しない: ${name}"
+        fi
+        ;;
+    esac
+  elif [ -f "${dst}" ]; then
+    if [ "${LINK_MODE}" = "copy" ]; then
+      rm "${dst}"
+      echo "  [run ] 廃止したルールのコピーを取り除いた: ${name}"
+    else
+      echo "  [warn] 廃止した名前の実体ファイルが残っている。不要なら削除すること: ${dst}"
+    fi
+  fi
+}

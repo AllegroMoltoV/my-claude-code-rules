@@ -2,7 +2,7 @@
 #
 # Beads のグローバル導入を取り消す。
 #
-#   ./scripts/teardown-beads.sh            # フックと運用ルールを削除する
+#   ./scripts/teardown-beads.sh            # フックを削除する
 #   ./scripts/teardown-beads.sh --restore  # settings.json をバックアップから復元する
 #
 # 依存コマンド
@@ -12,6 +12,8 @@
 #   bd CLI 自体。削除する場合は導入時に使った方法で取り除くこと。
 #   各リポジトリの .beads/。タスク状態が失われるため手動で判断すること。
 #   bd metrics の設定。無断で送信を再開させないため、状態を表示するだけにする。
+#   運用ルール ~/.claude/rules/placement.md。Beads を使わないプロジェクトの記録と
+#   置き場所の規約も収めているため、削除しない。
 
 set -euo pipefail
 
@@ -28,7 +30,6 @@ exec > >(tee -a "${LOG_FILE}") 2>&1
 CLAUDE_DIR="${HOME}/.claude"
 SETTINGS="${CLAUDE_DIR}/settings.json"
 BACKUP="${CLAUDE_DIR}/settings.json.pre-beads.bak"
-RULES_DST="${CLAUDE_DIR}/rules/beads.md"
 
 STATE_CMD='bd list --status=in_progress 2>/dev/null; bd ready 2>/dev/null; bd blocked 2>/dev/null; true'
 STOP_CMD="${REPO_ROOT}/scripts/beads-stop-nudge.sh"
@@ -108,18 +109,9 @@ else
   rm -f "${TMP2}"
 fi
 
-# 配置した運用ルールを削除する。原本と内容が違う場合は、利用者が独自に加えた
-# 変更を黙って消さないよう警告だけ出す。
-RULES_SRC="${REPO_ROOT}/rules/beads.md"
-if [ ! -f "${RULES_DST}" ]; then
-  echo "[skip] 運用ルールは存在しない"
-elif [ -f "${RULES_SRC}" ] && ! diff -q "${RULES_SRC}" "${RULES_DST}" >/dev/null 2>&1; then
-  echo "[warn] 配置先が原本と異なるため削除しない: ${RULES_DST}"
-  echo "       差分の確認: diff '${RULES_SRC}' '${RULES_DST}'"
-else
-  rm "${RULES_DST}"
-  echo "[run ] 運用ルールを削除した: ${RULES_DST}"
-fi
+# 運用ルールは削除しない。placement.md は Beads を使わないプロジェクトの記録と
+# 置き場所の規約も収めているためである。
+echo "[info] 運用ルール ${CLAUDE_DIR}/rules/placement.md は残しています"
 
 # 匿名利用統計は自動で戻さない。無断で送信を再開させるべきではないため、
 # 現在の状態と戻す方法だけを伝える。

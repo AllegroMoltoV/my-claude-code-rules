@@ -1,6 +1,6 @@
 # my-claude-code-rules
 
-Claude Code で使用する開発ルール集です。プロジェクト管理、テスト、ドキュメント作成の規約と、プロジェクト初期セットアップの自動化をまとめています。
+Claude Code で使用する開発ルール集です。調査と検証、伝え方、操作、言葉づかい、記録と置き場所、Markdown の体裁の規約と、プロジェクト初期セットアップの自動化をまとめています。
 
 Claude Code はコンテキスト圧縮 (compact) 時に `CLAUDE.md` と `.claude/rules/` の内容だけを再注入します。会話中に読み込んだファイルは圧縮後に抜け落ちるため、ルールは `.claude/rules/` に配置する必要があります。
 
@@ -33,7 +33,7 @@ Claude Code はコンテキスト圧縮 (compact) 時に `CLAUDE.md` と `.claud
 
 ### PC 固有ルールの追加
 
-必要な場合だけ、その PC だけで使うルールを `~/.claude/rules/local.md` に書きます。Claude Code は `~/.claude/rules/` 配下の `.md` を利用者のグローバル指示として自動で読み込むため、共通ルールと同じように効きます。書式も共通ルールと同じで、`documentation.md` のように frontmatter で適用範囲を絞ることもできます。
+必要な場合だけ、その PC だけで使うルールを `~/.claude/rules/local.md` に書きます。Claude Code は `~/.claude/rules/` 配下の `.md` を利用者のグローバル指示として自動で読み込むため、共通ルールと同じように効きます。書式も共通ルールと同じで、`formatting.md` のように frontmatter で適用範囲を絞ることもできます。
 
 ```markdown
 # この PC のルール
@@ -43,7 +43,7 @@ Claude Code はコンテキスト圧縮 (compact) 時に `CLAUDE.md` と `.claud
 
 作成したら新しいセッションを開始してください。読み込みの状態は `/context` で確認できます。解除するときは、ファイルの削除、または別名への変更を行ってください。セットアップの再実行は不要です。
 
-`local.md` は PC 固有ルール専用の名前として予約しています。配置スクリプトが対象にするのはリポジトリの `rules/*.md` に対応するファイルだけで、`local.md` は再実行しても変更しません。`teardown-beads.sh` も削除しません。リポジトリ側に `rules/local.md` があるとセットアップは中止します。
+`local.md` は PC 固有ルール専用の名前として予約しています。配置スクリプトが対象にするのは、リポジトリの `rules/*.md` に対応するファイルと、v3.0.0 で廃止した 5 つの名前だけで、`local.md` は再実行しても変更しません。`teardown-beads.sh` も削除しません。リポジトリ側に `rules/local.md` があるとセットアップは中止します。
 
 公開リポジトリの共通ルールへ PC 固有の内容を書いてはいけません。
 
@@ -56,22 +56,65 @@ Claude Code はコンテキスト圧縮 (compact) 時に `CLAUDE.md` と `.claud
 
 残りは Claude Code が行います。git の初期化、除外設定の追記、作業ディレクトリの作成、Beads の初期化、現状の調査、長期タスクの登録まで進み、不明点を `.prompts/QUESTIONS.md` に書いて回答を待ちます。
 
+### 以前の版からの移行
+
+v3.0.0 でルールのファイル構成を変えました。v2.30.0 以前を導入済みの PC では、次の手順で反映します。
+
+1. clone した位置で `git pull` を実行する
+2. `bash "${MY_CLAUDE_RULES}/scripts/bootstrap.sh" --global-only` を実行する
+3. Claude Code を再起動する
+
+手順 1 と手順 2 は続けて実行してください。シンボリックリンクで配置している PC では、手順 1 で以前のルールがリンク先を失い、手順 2 を終えるまで読み込まれません。
+
+`bootstrap.sh` は新しい 6 ファイルと新設のスキル 2 本を配置し、廃止した 5 つの名前の配置を `~/.claude/rules/` から取り除きます。シンボリックリンクの環境でもコピーの環境でも手順は同じです。`setup-beads.sh` と `setup-hooks.sh` の再実行は不要です。
+
+反映後の `~/.claude/rules/` には、`communication.md`、`formatting.md`、`investigation.md`、`operation.md`、`placement.md`、`wording.md` と、作成済みであれば `local.md` が並びます。読み込みの状態は、新しいセッションの `/context` でも確認できます。
+
+以前のファイルの内容は、次のように移動しました。
+
+| 以前のファイル | 移動先 |
+|---|---|
+| `working-principles.md` | `investigation.md`、`communication.md`、`operation.md`、`wording.md`、`placement.md` |
+| `project.md` | `investigation.md`、`operation.md`、`placement.md`、`formatting.md`。計画の作成と反証の手順は `project-planning` スキル |
+| `testing.md` | `investigation.md`。テスト設計の 2 項目は `software-test` スキル |
+| `beads.md` | `placement.md`。導入・離脱・同期の手順は `beads-setup` スキル |
+| `documentation.md` | `wording.md`、`formatting.md` |
+
+次の箇所は自動では変わらないため、該当する場合は手で直してください。
+
+- `~/.claude/rules/local.md` や自作のスキルが以前のファイル名や節名を参照している場合は、上の表にしたがって書き換える
+- `--with-project-rules` でプロジェクトの `.claude/rules/` へ複製した以前のルールは更新されない。残すと以前の版が新しいルールと並んで読み込まれるため、不要なら削除する
+- シンボリックリンクの環境で、廃止した名前の実体ファイルが `~/.claude/rules/` に残っている場合、`bootstrap.sh` は警告だけを出す。不要なら削除する
+
 ## 内容物
 
 | パス | 内容 |
 |---|---|
-| `rules/` | 開発ルール 5 ファイル。プロジェクト管理、テスト、文体、作業の進め方、Beads の運用 |
+| `rules/` | 開発ルール 6 ファイル。調査と検証、伝え方、操作、言葉づかい、記録と置き場所、Markdown の体裁 |
+| `skills/project-planning/` | 計画の作成、保存、反証、承認の手順のスキル |
+| `skills/beads-setup/` | Beads の導入・離脱・同期の手順のスキル |
 | `skills/project-bootstrap/` | プロジェクト初期セットアップのスキル |
-| `skills/technical-blog-writing/` | 技術ブログの執筆戦略、初稿、改稿、校正のスキル。日本語の記法は `documentation.md` にしたがう |
+| `skills/technical-blog-writing/` | 技術ブログの執筆戦略、初稿、改稿、校正のスキル。日本語の記法は `wording.md` と `formatting.md` にしたがう |
 | `skills/software-test/` | テストを書く範囲と書かない範囲、アクセス権限のテストの書き方、フィクスチャの仮名、テストランナーの移行の確かめ方のスキル |
 | `scripts/` | 配置、Beads と規約フックの導入、検証、取り消しのスクリプト |
 | `.prompts/INIT.md` | プロジェクトの入口となる要件シート |
 | `exclude` | `.git/info/exclude` の参照用コピー |
 | `.gitattributes` | スクリプトと Markdown の改行を LF に固定 |
 
-`rules/` の各ファイルは共通の骨格に従います。H1 見出しと導入文を置き、規則は 1 項目あたり規則 1 文と理由 1 文までの箇条書きで書きます。H2 見出しは、表、コード例、番号付き手順のような箇条書き以外の構造要素を持つとき、または本文が 5,000 文字を超えて分類が必要なときにだけ置きます。構造が不要なファイルに見出しを足せば、context を圧迫するだけだからです。
+`rules/` の各ファイルは、主題を表す名詞 1 語を名前にし、1 つの主題だけを扱います。
 
-`documentation.md` の frontmatter は、この規約を `**/*.md` にだけ適用するための意図的な設定です。ターミナル応答や UI テキストを規律する原則は `working-principles.md` に置いています。
+| ファイル | 主題 | 読み込まれる時点 |
+|---|---|---|
+| `investigation.md` | 調査と検証 | 毎セッション |
+| `communication.md` | 伝え方 | 毎セッション |
+| `operation.md` | 外部と履歴に残る操作 | 毎セッション |
+| `wording.md` | すべての出力の言葉づかい | 毎セッション |
+| `placement.md` | 記録と置き場所。Beads の運用を含む | 毎セッション |
+| `formatting.md` | Markdown の体裁 | Markdown を読み書きするとき |
+
+各ファイルは H1 見出しと導入文を置き、節ごとに H2 見出しを置きます。規則は 1 項目あたり規則 1 文と理由 1 文までの箇条書きで書きます。1 ファイルは 200 行未満に収めます。Claude Code の公式ドキュメントが、これを超えると遵守が下がりうるとしているためです。
+
+`formatting.md` の frontmatter は、この規約を `**/*.md` にだけ適用するための意図的な設定です。ターミナル応答やコミットメッセージを含むすべての出力に適用する言葉づかいは、`wording.md` に置いています。
 
 `rules/` に `README.md` を置いてはいけません。`bootstrap.sh` が `rules/*.md` を配置対象にするため、ルールとして読み込まれます。
 
@@ -88,6 +131,27 @@ Claude Code はコンテキスト圧縮 (compact) 時に `CLAUDE.md` と `.claud
 | `setup-hooks.sh` | 規約フックを `~/.claude/settings.json` へ追加 |
 | `hooks/md-lint.py` | Markdown の全角かっこ・全角コロンと、日本語に隣接するダブルクオートを指摘する PostToolUse フック |
 
+## 配置の基準
+
+内容物の置き場所は、読み込まれる時点で決めます。
+
+| 置き場所 | 読み込まれる時点 | 置くもの |
+|---|---|---|
+| `rules/` の `paths` を持たないファイル | 毎セッション。コンテキスト圧縮のあとも再注入される | 必要な場面を Claude が自分では認識できない規則と、見落とすと取り返しがつかない規則 |
+| `rules/` の `paths` を持つファイル | 該当するファイルを読み書きするとき。圧縮で失われ、次に該当するファイルを扱うまで戻らない | ファイルの種類で決まる体裁 |
+| `skills/` | description に合う作業のとき。description だけは毎ターン読み込まれる | 必要になる場面を Claude が認識できる手順 |
+| `scripts/` | 実行したとき | 判断が残らない手順と、字句で判定できる規則のフック |
+| `README.md` | 人が読むとき | 目的、使い方、規則の理由の説明、更新履歴 |
+| `~/.claude/rules/local.md` | 毎セッション | その PC だけの事実と規約 |
+
+毎セッション読み込むルールに置くものは、思考の癖、判断の基準、すべての出力の言葉づかい、外部への書き込みや破壊的操作の安全、記録の規律です。新しい規則は、それを守る場面の主題に合うファイルへ置きます。
+
+手順をスキルへ移すときは、場面、スキルの名前、守るべき禁止事項をルールに残します。スキルが読み込まれなかった場面でも、禁止事項を働かせるためです。100 文字前後の小さな規則はスキルへ移しません。description が毎ターン読み込まれるため、常時の負担が減らないからです。
+
+外部の資料を取り込むときは、すべての作業に通じる考え方ならルールへ、特定の作業の手順ならスキルへ置きます。既存の規則と重なる内容は取り込まず、要点を既存の規則と同じ文体で書き起こし、取り込み元を「参考」に記します。
+
+Beads、`bd remember`、ルールファイル、`local.md` への記録の振り分けは、`placement.md` の「決定と知見の置き場所」が定めます。
+
 ## 補足
 
 配置はシンボリックリンクです。原本を編集すれば即座に反映されます。既存のリンクの向き先が違う場合は現在のリポジトリへ付け替えます。
@@ -98,13 +162,17 @@ Claude Code はコンテキスト圧縮 (compact) 時に `CLAUDE.md` と `.claud
 
 `--with-project-rules` は使わないでください。プロジェクトの `.claude/rules/` へ実体をコピーする機能ですが、上流の更新に追随せず、`~/.claude/rules/` と二重に読み込まれます。
 
-Beads の取り消しは `teardown-beads.sh --restore` です。`settings.json` をバックアップから復元し、`bd` が `CLAUDE.md` へ追記した管理ブロックも取り除きます。匿名利用統計は自動では戻しません。`bd` 本体と各リポジトリの `.beads/` も削除しません。
+Beads の取り消しは `teardown-beads.sh --restore` です。運用ルールの `placement.md` は、Beads を使わないプロジェクトの規約も収めているため削除しません。`settings.json` をバックアップから復元し、`bd` が `CLAUDE.md` へ追記した管理ブロックも取り除きます。匿名利用統計は自動では戻しません。`bd` 本体と各リポジトリの `.beads/` も削除しません。
 
 Stop フックは応答の終了を止めません。`decision: block` を返しますが、Claude Code 2.1.224 ではこれが提案として扱われます。記録を強制する仕組みではなく、記録漏れに気づかせる仕組みです。発火の間隔は `BD_STOP_STALE_SEC` と `BD_STOP_COOLDOWN_SEC` で変えられます。
 
 規約フックが扱うのは、字句で確実に判定できる規則だけです。`md-lint.py` は書き込みを取り消さず、違反の箇所を Claude へ返して修正させます。検査するのは作業中のディレクトリの配下にある `.md` だけで、フロントマターとコードは除きます。
 
 固定化の条件を絞っている理由を、規約の本文から外してここに置いています。1 回うまくいっただけの手順は、成功した条件がまだ分かっていません。判断が残らない部分をスクリプトや 1 つのコマンドにまとめると、推論とツール呼び出しの往復ごと減らせるため、削減幅が最も大きくなります。スキルは呼び出したときにだけ読み込まれるため、常時注入される場所に手順を置くより安く済みます。前提の変わった近道は毎回の手戻りを生むため、2 回続けて動かなくなったものは直すか捨てます。
+
+## 参考
+
+- [millwright-labs/minto-pyramid-skill](https://github.com/millwright-labs/minto-pyramid-skill): MIT License。`communication.md` の「結論、理由、根拠の順に組み立てる」は、コミット 49d1f58 時点のこのスキルの要点を書き起こしたものです
 
 ## ライセンス
 
@@ -116,6 +184,7 @@ MIT License。詳細は [LICENSE](LICENSE) を参照してください。
 
 | バージョン | 日付 | 内容 |
 |---|---|---|
+| v3.0.0 | 2026-12-03 | ルールのファイル構成を、読み込まれる時点と主題に合わせて組み直した。`working-principles.md`・`project.md`・`testing.md`・`beads.md`・`documentation.md` を廃止し、`investigation.md`・`communication.md`・`operation.md`・`wording.md`・`placement.md`・`formatting.md` の 6 ファイルにした。名前は主題を表す名詞 1 語にそろえた。言葉づかいの規則を `documentation.md` から毎セッション読み込む `wording.md` へ移し、ターミナル応答やコミットメッセージにも届き、コンテキスト圧縮のあとも残るようにした。`paths` を持つ `formatting.md` には Markdown の体裁だけを残した。計画の作成と反証の手順を `project-planning` スキルへ、Beads の導入・離脱・同期の手順を `beads-setup` スキルへ移し、ルールには場面と禁止事項を残した。v2.20.0 ではスキルの呼出し条件をルールへ足さない方針としたが、本文をスキルへ移した節に限り、場面とスキルの名前をルールに残す形へ改めた。`communication.md` に「結論、理由、根拠の順に組み立てる」を追加した。判断を求める発言と文書を結論、同じ種類の理由、根拠の順に組み立て、理由の数を 3 つに合わせず、リスクと次の手順を末尾に置き、時系列が内容である記録や結論の出ていない調査には当てはめない。minto-pyramid-skill の要点を書き起こしたもので、会話と仕事の進め方の全体に適用するためスキルにはしていない。`formatting.md` の構成の規則は、判断や承認を求める文書で結論を先に置くよう書き分けた。README に配置の基準と、以前の版からの移行の手順を追加した。`bootstrap.sh` は廃止した名前の配置を取り除き、`teardown-beads.sh` は運用ルールを削除しない。既存の PC では `git pull` のあとに `bootstrap.sh --global-only` の再実行が必要である |
 | v2.30.0 | 2026-11-28 | 文案の置き場を `.prompts/DRAFT/` から `.prompts/DRAFTS/` へ改め、`MANUALS`・`PLANS` と同じ複数形に揃えた。 |
 | v2.29.0 | 2026-11-27 | Claude Code の旧仕様に由来する、Bash コマンドの連結と `git -C` を禁じる規則を撤去した。`rules/project.md` の該当 8 項目と、強制していた PreToolUse フック `scripts/hooks/bash-guard.py` を削除した。`setup-hooks.sh` は `bash-guard.py` を登録せず、既存の登録を取り除く。新しく作るファイルの命名を `yyyy-mm-dd-nnnn-<名前>` に統一した。対象は `.prompts`・`.appendix`・`.reports`・`.logs`・`.tmp` の 5 か所で、`nnnn` は 4 桁になり、1 日 9,999 件まで足りる。`project.md` の規則とスクリプト 5 本のログ採番を改めた。固定名のファイルは対象外で、既存のファイルは改名しない。依頼者向けの手順書は `.prompts/MANUALS/` へ、スクリーンショット・図案・zip のように依頼者に見てもらうファイルは `.appendix/YYYY-MM-DD/` へ置く規則を `working-principles.md` に加え、`bootstrap.sh` が `.prompts/MANUALS` を作成するようにした。既存のプロジェクトでは `~/.claude/settings.json` の `bash-guard.py` の登録を、`setup-hooks.sh` の再実行で外す必要がある |
 | v2.28.0 | 2026-11-18 | 調査レポートと残す価値のある実行ログの置き場所を、git の追跡対象である `docs/reports`・`docs/logs` から `.reports/` へ移した。レポートに混入した認証情報や顧客情報が push で外部へ出る経路を断つためである。`exclude` に `.reports` を加え、`bootstrap.sh` は `.reports/` と索引 `.reports/INDEX.md` を作るようにした。`docs/logs` は廃止した。除外が入っていない既存のプロジェクトに備え、`project.md` では、`.reports/` へ書く前に `git check-ignore` で除外を確かめ、無ければ `.git/info/exclude` へ追記させる。`beads.md`・`working-principles.md`・`project-bootstrap` スキルの参照先も `.reports/` に改めた。既存のプロジェクトで追跡済みのレポートは、各プロジェクトで追跡を外す必要がある |

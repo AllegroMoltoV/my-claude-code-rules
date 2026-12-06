@@ -1,5 +1,7 @@
 # my-claude-code-rules
 
+[![a11v lab](https://a11v.dev/badge.svg)](https://a11v.dev/my-claude-code-rules)
+
 Claude Code で使用する開発ルール集です。調査と検証、伝え方、操作、言葉づかい、記録と置き場所、Markdown の体裁の規約と、プロジェクト初期セットアップの自動化をまとめています。
 
 Claude Code はコンテキスト圧縮 (compact) 時に `CLAUDE.md` と `.claude/rules/` の内容だけを再注入します。会話中に読み込んだファイルは圧縮後に抜け落ちるため、ルールは `.claude/rules/` に配置する必要があります。
@@ -243,3 +245,11 @@ MIT License。詳細は [LICENSE](LICENSE) を参照してください。
 | v1.0.0 | 2026-02-25 | 初の安定版 |
 | v0.1.1 | 2026-02-23 | 使い方の手順を具体化 |
 | v0.1.0 | 2026-02-23 | 初版 |
+
+---
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://a11v.dev/logo-on-dark.svg"><img src="https://a11v.dev/logo-on-light.svg" alt="a11v lab" width="120"></picture>
+
+by [a11v lab](https://a11v.dev/my-claude-code-rules).
+
+a11v lab のロゴは、このリポジトリのライセンスの対象外です。
